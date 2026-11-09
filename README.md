@@ -29,6 +29,8 @@ Talo 게임 백엔드 위에 얹는 pludibase SDK입니다. **설치·초기 활
 - Unity Asset Store에서 "Talo Game Services" 검색 후 Import, 또는
 - https://github.com/TaloDev/unity/releases 에서 `.unitypackage` 받아 드래그.
 
+Talo Unity 1.2.0 사용 시 [오프라인 이벤트 재전송 패치](Tools~/talo-1.2.0-continuity/README.md)를 게임 프로젝트에 적용하세요. CPI 테스트 전 재연결·앱 재시작 검수 절차도 포함합니다.
+
 ### 2. 이 SDK
 Package Manager > Add package from git URL:
 ```

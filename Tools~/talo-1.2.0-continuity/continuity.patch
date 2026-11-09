@@ -1,0 +1,13 @@
+diff --git a/Assets/Talo Game Services/Talo/Runtime/APIs/BaseAPI.cs b/Assets/Talo Game Services/Talo/Runtime/APIs/BaseAPI.cs
+index 5d2ee33..0fb6929 100644
+--- a/Assets/Talo Game Services/Talo/Runtime/APIs/BaseAPI.cs	
++++ b/Assets/Talo Game Services/Talo/Runtime/APIs/BaseAPI.cs	
+@@ -121,7 +121,7 @@ namespace TaloGameServices
+                 {
+                     if (www.responseCode > 500 || www.result != UnityWebRequest.Result.ProtocolError)
+                     {
+-                        Talo.Continuity.PushRequest(uri, method, content, headers, continuityTimestamp);
++                        Talo.Continuity.PushRequest(uri, method, content, allHeaders, continuityTimestamp);
+                     }
+ 
+                     string message = "";
