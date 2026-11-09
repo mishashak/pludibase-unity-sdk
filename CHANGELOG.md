@@ -1,5 +1,12 @@
 # 변경 이력
 
+## 0.2.1 · 2026-11-09
+
+- Talo Unity 1.2.0 런타임을 포함하고, 연결 실패 요청을 저장할 때 실제로 전송한 헤더를 큐에 넘기도록 수정했습니다.
+- TaloDev/unity 기준 커밋 99e23e426afe8fafcd1c9263eaaf100af0231bd7, unity-websocket 기준 커밋 7b0a7df7b58886812bf201ef71e729e5b9c76567. 각 라이선스와 고지는 Runtime/Talo 아래에 있습니다.
+- Unity 6 신규 설치 및 기존 Talo 프로젝트 전환 방법은 README의 SDK 설치 절을 참고하세요.
+
+
 이 프로젝트는 [Semantic Versioning](https://semver.org)을 따른다.
 
 ## [0.1.5] - 2026-08-14 (props 최소 페이로드 + 백엔드 하드닝 2건)

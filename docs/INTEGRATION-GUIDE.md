@@ -39,32 +39,23 @@ Talo Unity SDK가 세션과 이벤트를 담당하고, pludibase SDK가 그 위�
 
 ---
 
-## 1. SDK 설치 (둘 다 필요)
+## SDK 설치 · v0.2.1
 
-### 1-1. Talo SDK (선행)
+Unity 6 프로젝트에서 Package Manager → Install package from git URL을 선택하고 아래 주소를 입력합니다. 패키지에 Talo Unity 1.2.0과 WebSocket 런타임이 포함됩니다.
 
-pludibase SDK는 Talo 위에서 돕니다. **먼저 설치해야 합니다.**
-
-- Unity Asset Store에서 "Talo Game Services" 검색 후 Import, 또는
-- https://github.com/TaloDev/unity/releases 에서 `.unitypackage` 받아 드래그
-
-레포 직접 클론은 서브모듈 때문에 권하지 않습니다.
-
-### 1-2. pludibase SDK
-
-Package Manager > `+` > **Add package from git URL**:
-
-```
-https://github.com/mishashak/pludibase-unity-sdk.git#codex/cpi-integration
+```text
+https://github.com/mishashak/pludibase-unity-sdk.git#v0.2.1
 ```
 
-공개 저장소라 별도 권한이나 인증 없이 받아집니다.
+### 기존 프로젝트 전환
 
-**설치 확인**: `Library/ScriptAssemblies` 에 `Pludibase.dll` 과 `Pludibase.Talo.dll` 이 생기면 정상입니다.
-Console에 `has no meta file, but it's in an immutable folder` 가 보이면 패키지가 무시된 상태이니
-버전을 확인하고 알려주세요(0.1.2 미만에서 발생하던 문제입니다).
+1. 변경 전 프로젝트를 소스 관리에 보관하고 Unity를 종료합니다. 별도로 임포트한 Talo와 WebSocket의 버전·로컬 변경을 확인합니다. 커스텀 수정이 있으면 먼저 비교해 이관합니다.
+2. Asset Store 또는 unitypackage로 설치했다면 기존 `Assets/Talo Game Services/Talo/Runtime`과 같은 위치의 `Runtime.meta`를 프로젝트 밖에 백업합니다. 기존 런타임을 Assets 밖으로 옮겨 Talo.Runtime과 WebSocket 어셈블리가 각각 한 벌만 남게 합니다. 별도 UPM 의존성으로 설치한 경우 해당 의존성도 중복 여부를 확인합니다. 게임의 Resources/Talo Settings.asset, 프리팹, 씬, 게임 스크립트와 Samples는 유지합니다.
+3. Unity를 열기 전 `Packages/manifest.json`의 기존 `com.pludibase.unity` 값을 위 Git URL로 교체합니다. Unity를 열고 컴파일 후 Console에서 중복 어셈블리 및 Missing Script가 없는지, 기존 설정·씬 참조가 유지됐는지 확인합니다. manifest와 갱신된 packages-lock.json을 함께 반영합니다.
+4. 테스트 기기에서 기존 빌드 위에 업데이트한 후 로그인·기존 세이브·소켓을 확인합니다. 개발 환경에서 오프라인 이벤트를 큐에 저장한 뒤 실행 중 재연결과 앱 재시작 후 재연결을 각각 시험합니다. 원래 플레이어·별칭·시각으로 한 번씩 수집돼야 합니다.
+5. 원복이 필요하면 Unity를 종료하고 보관한 런타임과 .meta, 이전 manifest 및 lock 파일을 같은 변경 세트로 복원합니다.
 
----
+구버전에서 이미 유실된 이벤트는 복구할 수 없습니다. 패치는 새 버전에서 큐에 저장한 요청부터 적용됩니다. 서버 배포 없이 게임 클라이언트 업데이트로 반영됩니다.
 
 ## 2. 설정 애셋 만들기
 
@@ -422,7 +413,7 @@ await Talo.Events.Flush();
 
 ## 11. 연동 완료 체크리스트
 
-- [ ] Talo SDK 설치
+- [ ] v0.2.1 설치 후 Talo.Runtime 중복 여부 확인
 - [ ] pludibase SDK 설치 (`Library/ScriptAssemblies` 에 `Pludibase.dll` 확인)
 - [ ] `Assets/Resources/Talo Settings` 애셋 생성 (공백 포함, Resources 바로 아래)
 - [ ] Talo Settings에 Access Key, Api Url, Socket Url 입력

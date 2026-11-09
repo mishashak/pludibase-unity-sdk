@@ -1,6 +1,6 @@
 # Pludibase Unity SDK
 
-CPI 연동 시험 브랜치: `codex/cpi-integration`. 서버의 acquisition API 배포가 선행돼야 하며, 실제 Unity/Android/Play 검수 전입니다. 이 브랜치 게시만으로 운영 서버나 기존 게임이 업데이트되지는 않습니다.
+v0.2.1 · Unity 6 · Talo 1.2.0 오프라인 이벤트 재전송 수정 포함
 
 Talo 게임 백엔드 위에 얹는 pludibase SDK입니다. **설치·초기 활동 계측**, **구글/애플 계정 로그인 서버검증**과 **인앱결제(IAP) 서버검증**을 게임에 붙여줍니다. 설치 계측은 Identify 전부터 독립 HTTP·영구 큐로 작동합니다.
 
@@ -9,7 +9,7 @@ Talo 게임 백엔드 위에 얹는 pludibase SDK입니다. **설치·초기 활
 > **연동은 [`docs/INTEGRATION-GUIDE.md`](docs/INTEGRATION-GUIDE.md) 하나만 따라가면 됩니다.**
 > 설치, 설정, 계측 지점, 자주 나는 문제까지 전부 거기 있습니다.
 
-> 상태: **0.2.0 CPI 연동 브랜치(실게임 검수 전)**. 설치 계측 연동은 [`docs/ACQUISITION-GUIDE.md`](docs/ACQUISITION-GUIDE.md)를 참고하세요. 백엔드 서버검증은 3개 스토어(Google Play, App Store, Steam)와
+> 상태: **0.2.1 (실게임 검수는 프로젝트별 진행)**. 설치 계측 연동은 [`docs/ACQUISITION-GUIDE.md`](docs/ACQUISITION-GUIDE.md)를 참고하세요. 백엔드 서버검증은 3개 스토어(Google Play, App Store, Steam)와
 > 구글/애플 로그인까지 붙어 있고, 광고수익(IAA) 전송 헬퍼와 플레이어 속성 저장도 들어 있습니다.
 > 백엔드 계약은 [`docs/VERIFY-CONTRACT.md`](docs/VERIFY-CONTRACT.md).
 
@@ -22,20 +22,23 @@ Talo 게임 백엔드 위에 얹는 pludibase SDK입니다. **설치·초기 활
 | 게스트 세션 시작 + 이벤트 헬퍼(Bootstrap) | 스토어 개발자 계정, 심사, 수수료 |
 | Identify 전 첫 실행·초기 다운로드 이벤트·전경/플레이 시간 영구 계측 | 초기 씬의 다운로드 전 Initialize, 게임플레이 시작/끝 지점 지정 |
 
-## 설치
+## SDK 설치 · v0.2.1
 
-### 1. 선행: Talo SDK
-이 SDK는 Talo SDK 위에서 돕니다. 먼저 설치하세요.
-- Unity Asset Store에서 "Talo Game Services" 검색 후 Import, 또는
-- https://github.com/TaloDev/unity/releases 에서 `.unitypackage` 받아 드래그.
+Unity 6 프로젝트에서 Package Manager → Install package from git URL을 선택하고 아래 주소를 입력합니다. 패키지에 Talo Unity 1.2.0과 WebSocket 런타임이 포함됩니다.
 
-### 2. 이 SDK
-Package Manager > Add package from git URL:
+```text
+https://github.com/mishashak/pludibase-unity-sdk.git#v0.2.1
 ```
-https://github.com/mishashak/pludibase-unity-sdk.git#codex/cpi-integration
-```
-공개 저장소라 별도 권한이나 인증 없이 받아집니다.
-설치가 됐는지는 `Library/ScriptAssemblies` 에 `Pludibase.dll` 이 생겼는지로 확인합니다.
+
+### 기존 프로젝트 전환
+
+1. 변경 전 프로젝트를 소스 관리에 보관하고 Unity를 종료합니다. 별도로 임포트한 Talo와 WebSocket의 버전·로컬 변경을 확인합니다. 커스텀 수정이 있으면 먼저 비교해 이관합니다.
+2. Asset Store 또는 unitypackage로 설치했다면 기존 `Assets/Talo Game Services/Talo/Runtime`과 같은 위치의 `Runtime.meta`를 프로젝트 밖에 백업합니다. 기존 런타임을 Assets 밖으로 옮겨 Talo.Runtime과 WebSocket 어셈블리가 각각 한 벌만 남게 합니다. 별도 UPM 의존성으로 설치한 경우 해당 의존성도 중복 여부를 확인합니다. 게임의 Resources/Talo Settings.asset, 프리팹, 씬, 게임 스크립트와 Samples는 유지합니다.
+3. Unity를 열기 전 `Packages/manifest.json`의 기존 `com.pludibase.unity` 값을 위 Git URL로 교체합니다. Unity를 열고 컴파일 후 Console에서 중복 어셈블리 및 Missing Script가 없는지, 기존 설정·씬 참조가 유지됐는지 확인합니다. manifest와 갱신된 packages-lock.json을 함께 반영합니다.
+4. 테스트 기기에서 기존 빌드 위에 업데이트한 후 로그인·기존 세이브·소켓을 확인합니다. 개발 환경에서 오프라인 이벤트를 큐에 저장한 뒤 실행 중 재연결과 앱 재시작 후 재연결을 각각 시험합니다. 원래 플레이어·별칭·시각으로 한 번씩 수집돼야 합니다.
+5. 원복이 필요하면 Unity를 종료하고 보관한 런타임과 .meta, 이전 manifest 및 lock 파일을 같은 변경 세트로 복원합니다.
+
+구버전에서 이미 유실된 이벤트는 복구할 수 없습니다. 패치는 새 버전에서 큐에 저장한 요청부터 적용됩니다. 서버 배포 없이 게임 클라이언트 업데이트로 반영됩니다.
 
 ## 설정
 `apiUrl`과 `accessKey`는 Talo Settings 애셋에 넣는 값과 동일하게 줍니다(같은 백엔드를 가리키므로).
