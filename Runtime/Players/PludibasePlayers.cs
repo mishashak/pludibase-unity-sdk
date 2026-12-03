@@ -55,6 +55,29 @@ namespace Pludibase
             await PludibaseHttp.Send("PATCH", "/v1/players/" + Uri.EscapeDataString(playerId), sb.ToString());
         }
 
+        /// <summary>플레이어 회원 탈퇴(Google/Apple/Firebase/username 등 비-Talo 계정 포함).</summary>
+        public static async Task DeletePlayer(string playerId)
+        {
+            if (string.IsNullOrEmpty(playerId))
+            {
+                throw new PludibaseException("playerId는 필수입니다.");
+            }
+            await PludibaseHttp.Send("DELETE", "/v1/players/" + Uri.EscapeDataString(playerId), null);
+        }
+
+        /// <summary>특정 소셜/별칭 연동 해제(마지막 남은 별칭은 해제 불가).</summary>
+        public static async Task UnlinkAlias(string playerId, int aliasId)
+        {
+            if (string.IsNullOrEmpty(playerId) || aliasId <= 0)
+            {
+                throw new PludibaseException("유효한 playerId와 aliasId가 필요합니다.");
+            }
+            await PludibaseHttp.Send(
+                "DELETE",
+                "/v1/players/" + Uri.EscapeDataString(playerId) + "/aliases/" + aliasId,
+                null);
+        }
+
         private static string Quote(string value)
         {
             var sb = new StringBuilder("\"", (value?.Length ?? 0) + 2);

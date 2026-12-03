@@ -10,12 +10,22 @@ namespace Pludibase
     /// </summary>
     internal static class PludibaseHttp
     {
-        internal static Task<string> Post(string path, string json)
+        internal static Task<string> Get(string path, int? aliasId = null)
         {
-            return Send(UnityWebRequest.kHttpVerbPOST, path, json);
+            return Send(UnityWebRequest.kHttpVerbGET, path, null, aliasId);
         }
 
-        internal static async Task<string> Send(string method, string path, string json)
+        internal static Task<string> Post(string path, string json, int? aliasId = null)
+        {
+            return Send(UnityWebRequest.kHttpVerbPOST, path, json, aliasId);
+        }
+
+        internal static Task<string> Send(string method, string path, string json)
+        {
+            return Send(method, path, json, null);
+        }
+
+        internal static async Task<string> Send(string method, string path, string json, int? aliasId)
         {
             if (!PludibaseClient.IsConfigured)
             {
@@ -26,12 +36,21 @@ namespace Pludibase
             var url = PludibaseClient.ApiUrl.TrimEnd('/') + path;
 
             using var req = new UnityWebRequest(url, method);
-            req.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(json));
+            if (!string.IsNullOrEmpty(json))
+            {
+                req.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(json));
+                req.SetRequestHeader("Content-Type", "application/json");
+            }
             req.downloadHandler = new DownloadHandlerBuffer();
-            req.SetRequestHeader("Content-Type", "application/json");
             if (!string.IsNullOrEmpty(PludibaseClient.AccessKey))
             {
                 req.SetRequestHeader("Authorization", "Bearer " + PludibaseClient.AccessKey);
+            }
+
+            var resolvedAlias = aliasId ?? PludibaseClient.CurrentAliasId;
+            if (resolvedAlias.HasValue && resolvedAlias.Value > 0)
+            {
+                req.SetRequestHeader("x-talo-alias", resolvedAlias.Value.ToString());
             }
 
             var op = req.SendWebRequest();

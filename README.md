@@ -8,6 +8,7 @@ Talo 게임 백엔드 위에 얹는 pludibase SDK입니다. **설치·초기 활
 
 > **연동은 [`docs/INTEGRATION-GUIDE.md`](docs/INTEGRATION-GUIDE.md) 하나만 따라가면 됩니다.**
 > 설치, 설정, 계측 지점, 자주 나는 문제까지 전부 거기 있습니다.
+> **결제 웹훅·지급확정·쿠폰·FCM 푸시·탈퇴 연동 및 QA 체크리스트는 [`docs/GAMEPOT-MIGRATION-GUIDE.md`](docs/GAMEPOT-MIGRATION-GUIDE.md)를 참고하세요.**
 
 > 상태: **0.2.0 CPI 연동 브랜치(실게임 검수 전)**. 설치 계측 연동은 [`docs/ACQUISITION-GUIDE.md`](docs/ACQUISITION-GUIDE.md)를 참고하세요. 백엔드 서버검증은 3개 스토어(Google Play, App Store, Steam)와
 > 구글/애플 로그인까지 붙어 있고, 광고수익(IAA) 전송 헬퍼와 플레이어 속성 저장도 들어 있습니다.

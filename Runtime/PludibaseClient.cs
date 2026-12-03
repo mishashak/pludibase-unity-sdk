@@ -5,12 +5,14 @@ namespace Pludibase
     /// <summary>
     /// SDK 전역 설정. apiUrl과 accessKey는 Talo Settings 애셋에 넣는 값과 동일하게 준다.
     /// (같은 pludibase 백엔드를 가리키므로.) 게임 시작 시 한 번 Configure를 호출한다.
-    /// P3에서 Talo Settings에서 자동으로 읽어오도록 개선 예정.
+    /// 로그인 후 <c>SetAlias(Talo.CurrentAlias.id)</c>를 호출하면 결제 검증·쿠폰·푸시 요청에
+    /// <c>x-talo-alias</c> 헤더가 자동으로 붙는다(<c>PludibaseBootstrap</c>/<c>PludibaseAuth</c>는 자동 호출).
     /// </summary>
     public static class PludibaseClient
     {
         public static string ApiUrl { get; private set; } = "";
         public static string AccessKey { get; private set; } = "";
+        public static int? CurrentAliasId { get; private set; }
 
         public static bool IsConfigured => !string.IsNullOrEmpty(ApiUrl) && !string.IsNullOrEmpty(AccessKey);
 
@@ -20,6 +22,18 @@ namespace Pludibase
         {
             ApiUrl = apiUrl ?? "";
             AccessKey = accessKey ?? "";
+        }
+
+        /// <summary>로그인 완료 후 현재 플레이어 별칭 ID(<c>Talo.CurrentAlias.id</c>)를 등록한다.</summary>
+        public static void SetAlias(int aliasId)
+        {
+            CurrentAliasId = aliasId > 0 ? aliasId : (int?)null;
+        }
+
+        /// <summary>로그아웃·회원 탈퇴 시 현재 별칭 ID를 초기화한다.</summary>
+        public static void ClearAlias()
+        {
+            CurrentAliasId = null;
         }
     }
 

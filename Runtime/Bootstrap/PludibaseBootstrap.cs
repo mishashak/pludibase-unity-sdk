@@ -100,6 +100,7 @@ namespace Pludibase
                 // 게스트 식별(비밀번호 없음). 이 한 줄로 플레이어/별칭 생성 + 소켓 세션 시작.
                 // 실제 계정 로그인이 필요하면 PludibaseAuth.SignInWithGoogle/Apple 로 승격하세요.
                 await Talo.Players.Identify("username", playerId);
+                PludibaseClient.SetAlias(Talo.CurrentAlias.id);
                 Debug.Log($"[pludibase] 연결 성공 · alias={Talo.CurrentAlias.id}");
                 if (PludibaseAcquisition.InitReady)
                     PludibaseAcquisition.LinkIdentifiedPlayer(Talo.CurrentAlias.id.ToString());
